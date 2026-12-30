@@ -26,6 +26,7 @@ export const SYNONYMS: [string, string[]][] = [
   ['backrest', ['backrests', 'back rest']],
   ['bassinet', ['basinet', 'baby bassinet', 'baby basinet']],
   ['oven', ['ovens', 'owen']],
+  ['beverage maker', ['beverage makers', 'beverage marker', 'bevarage maker', 'baverage maker', 'coffee maker', 'coffee makers', 'coffee machine', 'coffe maker', 'coffe machine']],
   ['boiler', ['boilers', 'boyler', 'boiller', 'bouler']],
   ['speedbrake', ['speed brake', 'speedbrakes', 'speed brakes']],
   ['autobrake', ['auto brake', 'autobrakes', 'auto brakes']],
@@ -63,7 +64,7 @@ export const SYNONYMS: [string, string[]][] = [
   ['detached', ['detatched', 'seperated', 'separated', 'came off', 'come off', 'comes off', 'fell off', 'falling off']],
   ['missing', ['mising', 'missng', 'miising', 'missimg', 'misding', 'misssing', 'issing']],
   ['broken', ['broke', 'broen', 'brken', 'bkoken', 'brroken', 'brokrn', 'brooken', 'btoken']],
-  ['torn', ['ripped']],
+  ['torn', ['ripped', 'thorn']],
   ['scratch', ['scratches', 'scratched', 'scrathes', 'scratchs', 'scractch', 'scratces', 'scrath']],
   ['bird strike', ['birdstrike', 'birdstike', 'brirdstrike', 'bird striek', 'bird stike', 'bird strikes']],
   ['vibration', ['vibrations', 'vibrates', 'vibrating', 'vib', 'vibrtation']],
@@ -86,7 +87,8 @@ export const SYNONYMS: [string, string[]][] = [
   ['overheat', ['o heat']],
   ['overheat light', ['overheatlight', 'overheatlights']],
   ['trolley', ['trolleys', 'troley', 'trolly']],
-  ['dispenser', ['dispencer', 'dispanser', 'dispender']],
+  ['dispenser', ['dispencer', 'dispanser', 'dispender', 'dispancer']],
+  ['cargo', ['carfo']],
   ['parameters', ['parameter', 'paremeters', 'paramaters', 'parameteres', 'paramters', 'parsmeters', 'parametres', 'parametrs']],
 ]
 const CANONICAL = new Map<string, string>(
