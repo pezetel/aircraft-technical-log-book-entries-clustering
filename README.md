@@ -135,3 +135,7 @@ Built with TypeScript, React, Tailwind CSS and SheetJS. The website uses the B61
 ## Data
 
 This repository contains no maintenance data and no aircraft registrations. Please keep it that way: do not commit workbooks, exports or screenshots with real entries.
+
+## Contact
+
+Questions or ideas? [Message me on LinkedIn](https://www.linkedin.com/in/murat-yigit/), or [open an issue on GitHub](https://github.com/pezetel/aircraft-technical-log-book-entries-clustering/issues). Issues are public, so please leave out real log book entries and aircraft registrations.
