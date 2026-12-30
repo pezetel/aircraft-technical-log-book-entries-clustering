@@ -138,4 +138,4 @@ This repository contains no maintenance data and no aircraft registrations. Plea
 
 ## Contact
 
-Questions or ideas? [Message me on LinkedIn](https://www.linkedin.com/in/murat-yigit/), or [open an issue on GitHub](https://github.com/pezetel/aircraft-technical-log-book-entries-clustering/issues). Issues are public, so please leave out real log book entries and aircraft registrations.
+Questions or ideas? [Message me on LinkedIn](https://www.linkedin.com/in/murat-yigit/), or [open an issue on GitHub](https://github.com/pezetel/aircraft-technical-log-book-entries-clustering/issues).  
