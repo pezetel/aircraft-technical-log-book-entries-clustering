@@ -1,0 +1,11 @@
+node_modules/
+.tmp/
+.DS_Store
+*.log
+.env*
+
+# Never commit maintenance data
+*.xlsx
+*.xlsm
+*.xls
+*.csv

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aircraft technical log book entries clustering | Watchlist Analyzer</title>
+<meta name="description" content="Groups free-text aircraft technical log book entries that describe the same fault, to find repetitive defects across a fleet. Runs in your browser; no data is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffe27a' d='M1 1h14v4H1z'/%3E%3Cpath fill='%23f6b9c6' d='M1 6h14v4H1z'/%3E%3Cpath fill='%23aed8f0' d='M1 11h14v4H1z'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: B612; src: url(fonts/b612-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: B612; src: url(fonts/b612-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --desk: #dfe7ea;
+  --sheet: #fff;
+  --ink: #16294d;
+  --ink-soft: #4a5a78;
+  --rule: #b9c6d2;
+  --canary: #ffe27a;
+  --pink: #f6b9c6;
+  --sky: #aed8f0;
+  --mint: #b9e0bf;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 1rem/1.6 B612, Verdana, sans-serif; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.page { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+.top { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; font-size: .95rem; }
+.top strong { font-weight: 700; }
+
+.intro { padding: 3rem 0 2.5rem; }
+h1 { margin: 0 0 1.25rem; max-width: 17ch; font-size: clamp(2.2rem, 6.2vw, 4.4rem); line-height: 1.08; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
+.intro p { margin: 0; max-width: 60ch; font-size: 1.1rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+.button { display: inline-block; padding: .85rem 1.4rem; border: 0; border-radius: 4px; background: var(--ink); color: #fff; font: 700 1rem/1.2 B612, Verdana, sans-serif; text-decoration: none; cursor: pointer; }
+.button:hover { background: #274379; }
+
+/* The log sheet. Group colours are the copies of a multi-part log page. */
+.sheet { background: var(--sheet); border-radius: 3px; box-shadow: 5px 5px 0 var(--canary), 10px 10px 0 var(--pink), 15px 15px 0 var(--sky); margin-right: 15px; }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; padding: 1.1rem 1.25rem; }
+.sheet-head h2 { margin: 0; font-size: 1.1rem; }
+.switch { display: flex; border: 2px solid var(--ink); border-radius: 4px; }
+.switch button { padding: .45rem .9rem; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: .5rem 1.25rem; border-block: 1px solid var(--rule); text-align: left; font-weight: 400; font-size: .85rem; color: var(--ink-soft); }
+#rows td { padding: .55rem 1.25rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+#rows tr { background: var(--sheet); transition: background-color .4s; }
+#rows .ac, #rows .ata { white-space: nowrap; }
+#rows .text { width: 55%; overflow-wrap: anywhere; }
+#rows .group { font-size: .88rem; }
+#rows tr[data-group="1"] { background: var(--canary); }
+#rows tr[data-group="2"] { background: var(--pink); }
+#rows tr[data-group="3"] { background: var(--sky); }
+#rows tr[data-group="4"] { background: var(--mint); }
+#rows tr[data-group="none"] .group, #rows tr[data-group="routine"] td { color: var(--ink-soft); }
+#rows tr[data-group="routine"] .text { text-decoration: line-through; }
+#rows tr.added .text { font-weight: 700; }
+#add { display: grid; grid-template-columns: auto 1fr auto; gap: .4rem .75rem; align-items: end; padding: 1.25rem; }
+#add label { display: block; margin-bottom: .25rem; font-size: .88rem; }
+#add select, #add input, #add button { height: 3rem; }
+#add select, #add input { width: 100%; padding: 0 .75rem; border: 1px solid var(--ink-soft); border-radius: 4px; background: #fff; color: inherit; font: inherit; }
+#add input { text-transform: uppercase; }
+#add input::placeholder { color: var(--ink-soft); opacity: 1; }
+#status { min-height: 1.6em; margin: 0; padding: 0 1.25rem 1.1rem; font-size: .92rem; }
+.note { margin: 2rem 0 0; font-size: .9rem; color: var(--ink-soft); }
+
+section { padding: 4.5rem 0 0; }
+section > h2 { margin: 0 0 .75rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; letter-spacing: -.01em; }
+section > p { margin: 0 0 1.5rem; max-width: 65ch; }
+.steps { margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 3.5rem minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1.5rem; padding: 1.25rem 0; border-top: 1px solid var(--rule); counter-increment: s; }
+.steps li::before { content: counter(s); font-size: 2rem; line-height: 1; font-weight: 700; }
+.steps h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.steps p { margin: 0; }
+.steps .eg { font-size: .92rem; color: var(--ink-soft); }
+.steps .eg b { color: var(--ink); font-weight: 400; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; }
+.two h3 { margin: 1rem 0 .5rem; font-size: 1.05rem; }
+.two ul, .two ol { margin: 0; padding-left: 1.25rem; }
+.two li { margin-bottom: .5rem; }
+footer { margin-top: 5rem; padding: 1.75rem 0 2.5rem; border-top: 1px solid var(--rule); font-size: .92rem; }
+
+@media (max-width: 42rem) {
+  .page { padding: 0 1.1rem; }
+  .intro { padding: 1.25rem 0 2rem; }
+  .sheet { box-shadow: 3px 3px 0 var(--canary), 6px 6px 0 var(--pink), 9px 9px 0 var(--sky); margin-right: 9px; }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #rows tr { display: grid; grid-template-columns: auto 1fr; gap: 0 .9rem; padding: .6rem 1rem; border-bottom: 1px solid var(--rule); }
+  #rows td { padding: 0; border: 0; }
+  #rows .ac, #rows .ata { font-size: .85rem; }
+  #rows .text, #rows .group { grid-column: 1 / -1; width: auto; }
+  #rows .group:empty { display: none; }
+  #add { grid-template-columns: 1fr; }
+  .steps li { grid-template-columns: 2.25rem 1fr; }
+  .steps .eg { grid-column: 2; margin-top: .5rem; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #rows tr { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <strong>Watchlist Analyzer</strong>
+    <a href="https://github.com/pezetel/aircraft-technical-log-book-entries-clustering">Source code on GitHub</a>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>One defect, written up a dozen ways</h1>
+      <p>Aircraft technical log book entries clustering. The analyzer reads your log export, groups the entries that describe the same fault, and shows which defects keep coming back across the fleet.</p>
+      <div class="actions">
+        <a class="button" href="watchlist-analyzer.html">Open the analyzer</a>
+        <a href="watchlist-analyzer.html" download>Download it for offline use</a>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="sheet-title">Try it on a sample log</h2>
+        <div class="switch" role="group" aria-label="How to show the sample log">
+          <button type="button" id="as-written" aria-pressed="true">As written</button>
+          <button type="button" id="as-grouped" aria-pressed="false">Grouped</button>
+        </div>
+      </div>
+      <table aria-labelledby="sheet-title">
+        <thead><tr><th scope="col">Aircraft</th><th scope="col">ATA</th><th scope="col">Write-up</th><th scope="col">Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <noscript><p style="padding:1.25rem;margin:0">Turn on JavaScript to run the sample log.</p></noscript>
+      <form id="add" autocomplete="off">
+        <div>
+          <label for="ata">ATA chapter</label>
+          <select id="ata">
+            <option value="33-11">33-11 Cockpit lights</option>
+            <option value="38-32">38-32 Lavatory</option>
+            <option value="05-51">05-51 Inspections</option>
+          </select>
+        </div>
+        <div>
+          <label for="entry">Your write-up</label>
+          <input id="entry" type="text" maxlength="140" placeholder="CAPT READING LAMP INOP">
+        </div>
+        <button class="button" type="submit">Add entry</button>
+      </form>
+      <p id="status" role="status"></p>
+    </div>
+    <p class="note">These entries and aircraft are invented. The grouping is live: it is the same code the analyzer runs.</p>
+
+    <section>
+      <h2>How an entry finds its group</h2>
+      <p>There is no AI model behind it. The program compares words, using published methods and a short list of readable rules, so the same file always gives the same answer. Entries are only compared within the same 4-digit ATA chapter.</p>
+      <ol class="steps">
+        <li><div><h3>Set routine work aside</h3><p>Covers, gear pins, oil servicing, tyre wear and washing are not defects. An entry that also names a fault stays in.</p></div><p class="eg"><b>PITOT COVERS REMOVED</b> leaves the list</p></li>
+        <li><div><h3>Simplify the text</h3><p>Synonyms, abbreviations and common typos become one word. Seat numbers and phrases like "not working" are ignored.</p></div><p class="eg"><b>CPT READING LT U/S</b> is read as captain, reading, light</p></li>
+        <li><div><h3>Check exception rules</h3><p>Where the wording misleads, a fixed rule names the topic.</p></div><p class="eg"><b>BIRD REMAINS FOUND ON LH WING L/E</b> is a bird strike, wherever it hit</p></li>
+        <li><div><h3>Measure similarity</h3><p>TF-IDF gives distinctive words more weight than common ones. Cosine similarity then scores each pair of entries from 0 to 1.</p></div><p class="eg">"Captain" says more about the defect than "light"</p></li>
+        <li><div><h3>Form groups</h3><p>The entry with the most similar neighbours becomes the centre. Entries scoring 0.40 or more against it join.</p></div><p class="eg">Every member is close to the centre, so groups do not drift</p></li>
+        <li><div><h3>Tidy up</h3><p>Near misses are brought back, and small groups join the most similar larger one.</p></div><p class="eg">A group is listed from 3 entries on at least 2 aircraft</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Run it on your own log</h2>
+      <div class="two">
+        <div>
+          <h3>What your Excel file needs</h3>
+          <ul>
+            <li>Aircraft registration, such as a column named AC Reg</li>
+            <li>4-digit ATA chapter, such as ATA Code 2</li>
+            <li>Issue date</li>
+            <li>Description of the defect</li>
+            <li>Action text, if you have it</li>
+          </ul>
+          <h3>What you get back</h3>
+          <p style="margin:0">A list of repetitive defects with the number of entries, aircraft and dates, and an Excel file with every entry in each group.</p>
+        </div>
+        <div>
+          <h3>Where your data goes</h3>
+          <p style="margin:0">Nowhere. The analyzer reads the file inside your browser tab and uploads nothing. You can also download it as one HTML file and use it with no internet connection.</p>
+          <h3>What it cannot do</h3>
+          <ul>
+            <li>It compares words and does not understand meaning, so an engineer should review the list.</li>
+            <li>One defect can split into two groups when the wording is very different.</li>
+            <li>A defect that repeats on a single aircraft is not listed.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="actions"><a class="button" href="watchlist-analyzer.html">Open the analyzer</a></div>
+    </section>
+  </main>
+
+  <footer>Watchlist Analyzer. <a href="https://github.com/pezetel/aircraft-technical-log-book-entries-clustering">Source code and documentation on GitHub</a>.</footer>
+</div>
+<script src="demo.js" defer></script>
+</body>
+</html>

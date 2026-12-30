@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Similarity metrics — Mean & TopK</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;background:#f6f8fb;line-height:1.6;padding:28px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:24px;font-weight:800;color:#0b2545;margin-bottom:4px}
+  .sub{color:#6b7280;font-size:14px;margin-bottom:24px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  h2{font-size:18px;font-weight:800;color:#13315c;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .pill{font-size:11px;font-weight:700;color:#fff;background:#2a9d8f;border-radius:6px;padding:2px 8px}
+  .pill.pink{background:#ec4899}
+  p{font-size:14.5px;color:#374151;margin:8px 0}
+  .lead{color:#4b5563}
+  b{color:#111827}
+  svg{display:block;max-width:100%;height:auto;margin:14px auto}
+  .lbl{font-size:11px;fill:#6b7280}.lbl.b{fill:#111827;font-weight:700}
+  .note{background:#f0f9ff;border-left:4px solid #2a9d8f;border-radius:8px;padding:12px 16px;font-size:13.5px;color:#0f172a;margin-top:12px}
+  .note.pink{background:#fdf2f8;border-left-color:#ec4899}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+  .row>div{flex:1;min-width:220px}
+  code{background:#eef2f7;border-radius:4px;padding:1px 6px;font-size:13px}
+  .foot{color:#9ca3af;font-size:12px;text-align:center;margin-top:10px}
+</style></head>
+<body><div class="wrap">
+  <h1>What the two similarity scores mean</h1>
+  <div class="sub">Both scores describe how <b>alike the reports inside one group</b> are. Higher = tighter, more clearly the same defect. They range 0–100%.</div>
+
+  <!-- MEAN -->
+  <div class="card">
+    <h2><span class="pill">Mean Similarity</span> the group's overall tightness</h2>
+    <p class="lead">Take <b>every pair</b> of reports in the group, measure how similar each pair is, and average them. It answers: <b>“on average, how alike is any two records in this group?”</b></p>
+    <svg viewBox="0 0 420 150" role="img" aria-label="Every pair of points connected, averaged">
+      <!-- 4 points fully connected -->
+      <g stroke="#93c5fd" stroke-width="1.5">
+        <line x1="120" y1="45" x2="230" y2="45"/><line x1="120" y1="45" x2="120" y2="110"/>
+        <line x1="120" y1="45" x2="230" y2="110"/><line x1="230" y1="45" x2="120" y2="110"/>
+        <line x1="230" y1="45" x2="230" y2="110"/><line x1="120" y1="110" x2="230" y2="110"/>
+      </g>
+      <circle cx="120" cy="45" r="9" fill="#2a9d8f"/><circle cx="230" cy="45" r="9" fill="#2a9d8f"/>
+      <circle cx="120" cy="110" r="9" fill="#2a9d8f"/><circle cx="230" cy="110" r="9" fill="#2a9d8f"/>
+      <text x="300" y="82" class="lbl b" font-size="14">average of</text>
+      <text x="300" y="100" class="lbl">all 6 pair similarities</text>
+    </svg>
+    <div class="note"><b>Rule of thumb:</b> a group must average <b>≥ 30%</b> to be kept. <b>≥ 40% = High</b> quality (green), 30–40% = Medium (yellow). Low mean = the members are a bit mixed.</div>
+  </div>
+
+  <!-- TOPK -->
+  <div class="card">
+    <h2><span class="pill pink">TopK Similarity</span> how strong the group's core is</h2>
+    <p class="lead">Find the group's <b>most central report</b> (the “medoid” — the one most typical of the group) and average its similarity to its <b>3 closest neighbours</b>. It answers: <b>“does this group have a solid core, or is it loose?”</b></p>
+    <svg viewBox="0 0 420 150" role="img" aria-label="Center point connected to its 3 nearest neighbours">
+      <g stroke="#f9a8d4" stroke-width="2">
+        <line x1="175" y1="78" x2="120" y2="45"/><line x1="175" y1="78" x2="235" y2="50"/><line x1="175" y1="78" x2="150" y2="120"/>
+      </g>
+      <line x1="175" y1="78" x2="300" y2="115" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle cx="120" cy="45" r="8" fill="#ec4899"/><circle cx="235" cy="50" r="8" fill="#ec4899"/><circle cx="150" cy="120" r="8" fill="#ec4899"/>
+      <circle cx="300" cy="115" r="8" fill="#cbd5e1"/>
+      <circle cx="175" cy="78" r="11" fill="#be185d"/><text x="175" y="82" fill="#fff" font-size="11" text-anchor="middle">★</text>
+      <text x="250" y="135" class="lbl">far members don't count</text>
+      <text x="30" y="82" class="lbl b" font-size="13">★ = core</text>
+    </svg>
+    <div class="note pink"><b>Reading it:</b> a <b>high</b> TopK means even the group's centre has very close matches — a strong, unmistakable core. A group can have decent Mean but lower TopK if it's spread out with no dominant core.</div>
+  </div>
+
+  <div class="card">
+    <h2>In one line</h2>
+    <p><b>Mean</b> = average likeness across <i>everyone</i> in the group. <b>TopK</b> = likeness of the group's <i>centre</i> to its nearest few. Use both: high Mean <b>and</b> high TopK = a clean, confidently-grouped recurring defect.</p>
+  </div>
+
+  <div class="foot">Watchlist Analyzer · similarity is cosine of TF-IDF word vectors (0 = no shared words, 1 = identical wording)</div>
+</div></body></html>
